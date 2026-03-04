@@ -1,75 +1,103 @@
-# Simplon Manage API
+# Simplon Manage App
 
 ![Simplon Manage API Banner](assets/banner.png)
 
 ## Description
-API RESTful pour la gestion centralisée d'un centre de formation Simplon. Cette solution permet d'automatiser le suivi des formations, l'organisation des sessions, la gestion des utilisateurs et le contrôle des inscriptions.
 
-## Architecture Logicielle
-Le projet respecte une architecture en couches (Clean Architecture) pour assurer la maintenabilité et la testabilité du code :
+Solution complète de gestion pour un centre de formation Simplon, intégrant un backend FastAPI robuste et un frontend Next.js moderne. Cette application automatise le suivi des formations, la planification des sessions, et la gestion intelligente des inscriptions avec file d'attente automatique.
 
-- Couche Routes : Gère les points d'entrée de l'API et la communication HTTP via FastAPI.
-- Couche Schémas : Assure la validation, le typage des données et la structure des échanges via Pydantic.
-- Couche Services : Centralise la logique métier, les calculs et les règles décisionnelles de l'application.
-- Couche Modèles : Définit la structure des tables en base de données avec SQLAlchemy.
+## Fonctionnalités Clés
 
-## Technologies Utilisées
-- Langage : Python 3.12+
-- Framework : FastAPI
-- Base de données : SQLite
-- ORM : SQLAlchemy
-- Migrations : Alembic
-- Validation : Pydantic v2
-- Tests : Pytest
+- **Gestion des Sessions** : Planification complète avec capacité maximale.
+- **Inscriptions Intelligentes** :
+  - Système de **liste d'attente automatique** lorsque la capacité est atteinte.
+  - Promotion automatique des étudiants en attente lors d'une désinscription.
+- **Interface Moderne** : Dashboard dynamique avec indicateurs de performance (KPIs).
+- **Pagination Standardisée** : Navigation fluide sur l'ensemble des données (étudiants, sessions, formations).
+- **Validation stricte** : Typage complet avec Pydantic et Schémas TypeScript.
 
-## Arborescence du Projet
-```text
-.
-├── alembic/              # Gestion des migrations de base de données
-├── app/                  # Code source principal de l'application
-│   ├── core/             # Configuration globale et exceptions centralisées
-│   ├── db/               # Configuration de la session et de l'engine de base de données
-│   ├── models/           # Modèles de données (entités SQLAlchemy)
-│   ├── routes/           # Définition des endpoints et des routers FastAPI
-│   ├── schemas/          # Modèles de validation et DTOs (Pydantic)
-│   └── services/         # Implémentation de la logique métier (Services)
-├── assets/               # Ressources statiques et médias (bannières, logos)
-├── tests/                # Suite complète de tests unitaires et d'intégrité
-├── alembic.ini           # Fichier de configuration pour les migrations
-├── app.db                # Fichier de base de données SQLite local
-├── requirements.txt      # Liste des dépendances du projet
-└── README.md             # Documentation principale du projet
-```
+## Architecture
+
+- **Backend** : FastAPI (Python) - Clean Architecture (Routes, Services, Modèles).
+- **Frontend** : Next.js (React) - Design moderne, composants réutilisables, Tailwind CSS.
+- **Base de données** : SQLite avec SQLAlchemy et migrations Alembic.
+
+---
 
 ## Installation et Configuration
-1. Cloner le projet depuis le dépôt distant.
-2. Créer un environnement virtuel :
-   ```bash
-   python -m venv venv
-   ```
-3. Activer l'environnement virtuel :
-   - Linux/macOS : `source venv/bin/activate`
-   - Windows : `.\venv\Scripts\activate`
-4. Installer les dépendances :
-   ```bash
-   pip install -r requirements.txt
-   ```
-5. Appliquer les migrations pour initialiser la base de données :
-   ```bash
-   alembic upgrade head
-   ```
 
-## Utilisation
-Pour lancer le serveur de développement avec rechargement automatique :
+### 1. Backend
+
 ```bash
+# Installation des dépendances
+pip install -r requirements.txt
+
+# Initialisation de la base de données
+alembic upgrade head
+
+# Lancement du serveur (Port 8000)
 uvicorn app.main:app --reload
 ```
-L'API est alors accessible sur `http://127.0.0.1:8000`.
-La documentation interactive (Swagger UI) est disponible sur `http://127.0.0.1:8000/docs`.
+
+### 2. Frontend
+
+```bash
+cd frontend
+
+# Installation des dépendances
+npm install
+
+# Lancement du serveur de développement (Port 3000)
+npm run dev
+```
+
+---
 
 ## Tests et Qualité
-Le projet intègre une suite de tests automatisés couvrant les aspects unitaires et d'intégrité. Pour exécuter les tests et générer un rapport de couverture :
+
+### Tests Unitaires & Intégration (Backend)
+
 ```bash
-python -m pytest tests/ -v --cov=app --cov-report=term-missing
+python -m pytest tests/ -v
 ```
-La couverture de code actuelle est supérieure à 94%.
+
+### Tests End-to-End (Playwright)
+
+Le projet inclut une suite de tests E2E automatisée pour vérifier les flux critiques :
+
+1. Assurez-vous que le Backend (8000) et le Frontend (3000) sont lancés.
+2. Initialisez les données de test :
+
+   ```bash
+   export PYTHONPATH=$PYTHONPATH:. && python3 scripts/seed_e2e.py
+   ```
+
+3. Lancez les tests Playwright :
+
+   ```bash
+   cd frontend
+   npx playwright test
+   ```
+
+---
+
+## Arborescence
+
+```text
+.
+├── app/                  # Backend FastAPI
+├── frontend/             # Frontend Next.js
+│   ├── src/              # Composants et logique React
+│   └── tests/e2e/        # Tests Playwright
+├── scripts/              # Scripts utilitaires (seeding, etc.)
+├── alembic/              # Migrations de base de données
+├── tests/                # Tests unitaires backend
+└── README.md             # Documentation
+```
+
+## Documentation API
+
+Une fois le backend lancé, accédez à la documentation interactive :
+
+- Swagger UI : `http://127.0.0.1:8000/docs`
+- Redoc : `http://127.0.0.1:8000/redoc`
