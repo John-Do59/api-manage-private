@@ -100,14 +100,14 @@ export function SessionModal({ mode, data, formations, formateurs, onChange, onS
         {mode === "edit" && (
           <Field label="Statut">
             <select
-              value={data.statut ?? "planifiée"}
+              value={data.statut ?? "planifiee"}
               onChange={e => onChange({ ...data, statut: e.target.value })}
               className={inputCls}
             >
-              <option value="planifiée">Planifiée</option>
+              <option value="planifiee">Planifiée</option>
               <option value="en_cours">En cours</option>
-              <option value="terminée">Terminée</option>
-              <option value="annulée">Annulée</option>
+              <option value="terminee">Terminée</option>
+              <option value="annulee">Annulée</option>
             </select>
           </Field>
         )}

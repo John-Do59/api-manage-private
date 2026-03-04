@@ -18,6 +18,30 @@ class SessionBase(BaseModel):
     statut: SessionStatus = SessionStatus.PLANIFIEE
     co_formateur_id: Optional[int] = None
 
+    @field_validator("statut", mode="before")
+    @classmethod
+    def normalize_status(cls, v):
+        if isinstance(v, str):
+            # Normalize: lowercase and remove common accents
+            v = v.lower().strip()
+            replacements = {
+                "é": "e", "è": "e", "ê": "e", "ë": "e",
+                "à": "a", "â": "a",
+                "î": "i", "ï": "i",
+                "ô": "o", "û": "u", "ù": "u"
+            }
+            for char, rep in replacements.items():
+                v = v.replace(char, rep)
+            # Map 'en cours' (with space) to 'en_cours' (with underscore)
+            if v == "en cours":
+                v = "en_cours"
+            
+            # Check if it matches any enum value
+            valid_values = [e.value for e in SessionStatus]
+            if v in valid_values:
+                return SessionStatus(v)
+        return v
+
 
 # ── CRÉATION ──
 class SessionCreate(SessionBase):

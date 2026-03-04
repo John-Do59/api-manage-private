@@ -15,10 +15,10 @@ from enum import Enum as PyEnum
 
 
 class SessionStatus(PyEnum):
-    PLANIFIEE = "PLANIFIEE"
-    EN_COURS = "EN_COURS"
-    TERMINEE = "TERMINEE"
-    ANNULEE = "ANNULEE"
+    PLANIFIEE = "planifiee"
+    EN_COURS = "en_cours"
+    TERMINEE = "terminee"
+    ANNULEE = "annulee"
 
 
 class SessionFormation(Base):

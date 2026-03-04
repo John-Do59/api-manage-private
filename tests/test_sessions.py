@@ -573,7 +573,7 @@ def test_session_statut_flow(client, db):
         },
     )
     s_id = resp.json()["id"]
-    assert resp.json()["statut"] == "planifiée"
+    assert resp.json()["statut"] == "planifiee"
 
     # Créer un co-formateur (car requis pour passer en cours)
     co_id = client.post(
@@ -609,8 +609,8 @@ def test_session_statut_flow(client, db):
     assert resp.status_code == 200
     assert resp.json()["statut"] == "en_cours"
 
-    resp = client.put(f"/sessions/{s_id}", json={"statut": "terminée"})
-    assert resp.json()["statut"] == "terminée"
+    resp = client.put(f"/sessions/{s_id}", json={"statut": "terminee"})
+    assert resp.json()["statut"] == "terminee"
 
 
 def test_session_en_cours_requires_student(client, db):

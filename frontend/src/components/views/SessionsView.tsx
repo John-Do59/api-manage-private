@@ -8,16 +8,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Session } from "@/lib/api";
 
 const STATUS_STYLE: Record<string, string> = {
-  planifiée: "bg-sky-500/10 text-sky-500 dark:bg-sky-500/15 dark:text-sky-400",
+  planifiee: "bg-sky-500/10 text-sky-500 dark:bg-sky-500/15 dark:text-sky-400",
   en_cours: "bg-emerald-500/10 text-emerald-500 dark:bg-emerald-500/15 dark:text-emerald-400",
-  terminée: "bg-zinc-200/60 text-zinc-500 dark:bg-white/5 dark:text-zinc-500",
-  annulée: "bg-[#CE0033]/10 text-[#CE0033]",
+  terminee: "bg-zinc-200/60 text-zinc-500 dark:bg-white/5 dark:text-zinc-500",
+  annulee: "bg-[#CE0033]/10 text-[#CE0033]",
 };
 const STATUS_LABEL: Record<string, string> = {
-  planifiée: "Planifiée",
+  planifiee: "Planifiée",
   en_cours: "En cours",
-  terminée: "Terminée",
-  annulée: "Annulée",
+  terminee: "Terminée",
+  annulee: "Annulée",
 };
 
 interface SessionsViewProps {

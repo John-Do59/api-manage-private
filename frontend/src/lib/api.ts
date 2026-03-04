@@ -1,4 +1,4 @@
-const API_BASE_URL = typeof window !== 'undefined' 
+const API_BASE_URL = typeof window !== 'undefined'
   ? (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000")
   : "http://127.0.0.1:8000";
 
@@ -34,7 +34,7 @@ export interface Session {
   date_debut: string;
   date_fin: string;
   capacite_max: number;
-  statut: "planifiée" | "en_cours" | "terminée" | "annulée";
+  statut: "planifiee" | "en_cours" | "terminee" | "annulee";
   nombre_inscrits: number;
   formation?: Formation;
   formateur?: User;
