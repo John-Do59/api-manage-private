@@ -21,19 +21,37 @@ class SessionService:
         formation_id: Optional[int] = None,
         formateur_id: Optional[int] = None,
     ) -> Tuple[List[Dict], int]:
+        # Sous-requête pour compter les inscrits confirmés par session
+        # On ne compte que les inscriptions avec statut 'confirmé'
+        confirmed_counts = (
+            select(
+                Inscription.session_id, 
+                func.count(Inscription.id).label("count")
+            )
+            .where(Inscription.statut == "confirmé")
+            .group_by(Inscription.session_id)
+            .subquery()
+        )
 
-        query = select(SessionFormation)
+        query = (
+            select(
+                SessionFormation,
+                func.coalesce(confirmed_counts.c.count, 0).label("nombre_inscrits")
+            )
+            .outerjoin(confirmed_counts, SessionFormation.id == confirmed_counts.c.session_id)
+        )
 
         if formation_id:
             query = query.where(SessionFormation.formation_id == formation_id)
         if formateur_id:
             query = query.where(SessionFormation.formateur_id == formateur_id)
 
+        # Count total for pagination
         total = db.scalar(select(func.count()).select_from(query.subquery()))
 
         offset = (page - 1) * size
-        sessions = (
-            db.scalars(
+        results = (
+            db.execute(
                 query.options(
                     joinedload(SessionFormation.formation),
                     joinedload(SessionFormation.formateur),
@@ -42,16 +60,18 @@ class SessionService:
                 .offset(offset)
                 .limit(size)
             )
-            .unique()
             .all()
         )
 
-        result = []
-        for s in sessions:
-            nb = SessionService.count_inscrits(db, s.id)
-            result.append({"session": s, "nombre_inscrits": nb})
+        # Formater les résultats pour le contrôleur
+        formatted_results = []
+        for row in results:
+            formatted_results.append({
+                "session": row[0],
+                "nombre_inscrits": row[1]
+            })
 
-        return result, total
+        return formatted_results, total
 
     # ── OBTENIR PAR ID ──
     @staticmethod
