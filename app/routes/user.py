@@ -1,10 +1,10 @@
-import math
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.schemas.user import UserCreate, UserResponse, UserUpdate, UserDelete
 from app.schemas.pagination import PaginatedResponse
 from app.services.user import UserService
+from app.utils.pagination import get_pagination_params, to_paginated_response
 
 router = APIRouter(prefix="/utilisateurs", tags=["Utilisateurs"])
 
@@ -23,13 +23,13 @@ def read_user(user_id: int, db: Session = Depends(get_db)):
 def read_users(
     page: int = Query(1, ge=1),
     size: int = Query(20, ge=1, le=100),
+    active_only: bool = Query(False),
     db: Session = Depends(get_db),
 ):
-    skip = (page - 1) * size
-    items = UserService.list(db, skip=skip, limit=size)
+    skip, limit = get_pagination_params(page, size)
+    items = UserService.list(db, skip=skip, limit=limit, only_active=active_only)
     total = UserService.get_total(db)
-    pages = math.ceil(total / size) if total else 0
-    return {"items": items, "total": total, "page": page, "size": size, "pages": pages}
+    return to_paginated_response(items, total, page, size)
 
 
 @router.patch("/{user_id}", response_model=UserResponse)

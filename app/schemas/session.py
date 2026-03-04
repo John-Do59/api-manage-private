@@ -16,6 +16,31 @@ class SessionBase(BaseModel):
     date_fin: date
     capacite_max: int
     statut: SessionStatus = SessionStatus.PLANIFIEE
+    co_formateur_id: Optional[int] = None
+
+    @field_validator("statut", mode="before")
+    @classmethod
+    def normalize_status(cls, v):
+        if isinstance(v, str):
+            # Normalize: lowercase and remove common accents
+            v = v.lower().strip()
+            replacements = {
+                "é": "e", "è": "e", "ê": "e", "ë": "e",
+                "à": "a", "â": "a",
+                "î": "i", "ï": "i",
+                "ô": "o", "û": "u", "ù": "u"
+            }
+            for char, rep in replacements.items():
+                v = v.replace(char, rep)
+            # Map 'en cours' (with space) to 'en_cours' (with underscore)
+            if v == "en cours":
+                v = "en_cours"
+            
+            # Check if it matches any enum value
+            valid_values = [e.value for e in SessionStatus]
+            if v in valid_values:
+                return SessionStatus(v)
+        return v
 
 
 # ── CRÉATION ──
@@ -36,6 +61,7 @@ class SessionUpdate(BaseModel):
     date_fin: Optional[date] = None
     capacite_max: Optional[int] = None
     statut: Optional[SessionStatus] = None
+    co_formateur_id: Optional[int] = None
 
     @field_validator("capacite_max")
     @classmethod
@@ -53,9 +79,11 @@ class SessionResponse(SessionBase):
     nombre_inscrits: int = 0
     created_at: datetime
     updated_at: datetime
+    formation: Optional[FormationResponse] = None
+    formateur: Optional[UserResponse] = None
+    co_formateur: Optional[UserResponse] = None
 
 
 # ── LECTURE DÉTAILLÉE ──
 class SessionDetailResponse(SessionResponse):
-    formation: FormationResponse
-    formateur: UserResponse
+    pass

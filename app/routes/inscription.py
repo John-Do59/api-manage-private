@@ -1,14 +1,10 @@
-import math
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 from app.db.database import get_db
-from app.schemas.inscription import (
-    InscriptionCreate,
-    InscriptionResponse,
-    InscriptionUpdate,
-)
+from app.schemas.inscription import InscriptionCreate, InscriptionResponse, InscriptionUpdate
 from app.schemas.pagination import PaginatedResponse
 from app.services.inscription import InscriptionService
+from app.utils.pagination import get_pagination_params, to_paginated_response
 
 router = APIRouter(prefix="/inscriptions", tags=["Inscriptions"])
 
@@ -31,11 +27,10 @@ def get_inscriptions_by_session(
     db: Session = Depends(get_db),
 ):
     """Lister les inscrits d'une session avec pagination."""
-    skip = (page - 1) * size
-    items = InscriptionService.get_by_session(db, session_id, skip=skip, limit=size)
+    skip, limit = get_pagination_params(page, size)
+    items = InscriptionService.get_by_session(db, session_id, skip=skip, limit=limit)
     total = InscriptionService.count_by_session(db, session_id)
-    pages = math.ceil(total / size) if total else 0
-    return {"items": items, "total": total, "page": page, "size": size, "pages": pages}
+    return to_paginated_response(items, total, page, size)
 
 
 @router.get("/student/{user_id}", response_model=PaginatedResponse[InscriptionResponse])
@@ -46,11 +41,10 @@ def get_sessions_by_student(
     db: Session = Depends(get_db),
 ):
     """Lister les sessions d'un apprenant avec pagination."""
-    skip = (page - 1) * size
-    items = InscriptionService.get_by_student(db, user_id, skip=skip, limit=size)
+    skip, limit = get_pagination_params(page, size)
+    items = InscriptionService.get_by_student(db, user_id, skip=skip, limit=limit)
     total = InscriptionService.count_by_student(db, user_id)
-    pages = math.ceil(total / size) if total else 0
-    return {"items": items, "total": total, "page": page, "size": size, "pages": pages}
+    return to_paginated_response(items, total, page, size)
 
 
 @router.delete("/{inscription_id}", status_code=status.HTTP_204_NO_CONTENT)
