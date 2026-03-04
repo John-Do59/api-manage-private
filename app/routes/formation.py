@@ -1,10 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.schemas.formation import FormationCreate, FormationUpdate, FormationResponse
 from app.schemas.pagination import PaginatedResponse
 from app.services.formation import FormationService
-import math
+from app.utils.pagination import get_pagination_params, to_paginated_response
 
 router = APIRouter(prefix="/formations", tags=["Formations"])
 
@@ -20,11 +20,10 @@ def get_formations_route(
     size: int = Query(10, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
-    skip = (page - 1) * size
-    items = FormationService.list(db, skip=skip, limit=size)
+    skip, limit = get_pagination_params(page, size)
+    items = FormationService.list(db, skip=skip, limit=limit)
     total = FormationService.get_total(db)
-    pages = math.ceil(total / size)
-    return {"items": items, "total": total, "page": page, "size": size, "pages": pages}
+    return to_paginated_response(items, total, page, size)
 
 
 @router.get("/{formation_id}", response_model=FormationResponse)

@@ -1,17 +1,11 @@
-import math
 from typing import Optional
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
-
 from app.db.database import get_db
-from app.schemas.session import (
-    SessionCreate,
-    SessionUpdate,
-    SessionResponse,
-    SessionDetailResponse,
-)
+from app.schemas.session import SessionCreate, SessionUpdate, SessionResponse, SessionDetailResponse
 from app.schemas.pagination import PaginatedResponse
 from app.services.session import SessionService
+from app.utils.pagination import to_paginated_response
 
 router = APIRouter(prefix="/sessions", tags=["Sessions"])
 
@@ -34,13 +28,7 @@ def lister_sessions(
         s.nombre_inscrits = r["nombre_inscrits"]
         items.append(s)
 
-    return PaginatedResponse(
-        items=items,
-        total=total,
-        page=page,
-        size=size,
-        pages=math.ceil(total / size) if total else 0,
-    )
+    return to_paginated_response(items, total, page, size)
 
 
 @router.get("/{session_id}", response_model=SessionDetailResponse)
