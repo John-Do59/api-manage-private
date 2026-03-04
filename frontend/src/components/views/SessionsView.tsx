@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Calendar, MoreVertical } from "lucide-react";
+import { Calendar, MoreVertical, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -25,9 +25,10 @@ interface SessionsViewProps {
   searchQuery: string;
   onEdit: (s: Session) => void;
   onDelete: (s: Session) => void;
+  onManageInscriptions: (s: Session) => void;
 }
 
-export function SessionsView({ sessions, searchQuery, onEdit, onDelete }: SessionsViewProps) {
+export function SessionsView({ sessions, searchQuery, onEdit, onDelete, onManageInscriptions }: SessionsViewProps) {
   const filtered = sessions.filter(s => {
     const q = searchQuery.toLowerCase();
     return (
@@ -42,8 +43,8 @@ export function SessionsView({ sessions, searchQuery, onEdit, onDelete }: Sessio
     const now = new Date();
     const debut = new Date(s.date_debut);
     const fin = new Date(s.date_fin);
-    if (now < debut) return "planifiée";
-    if (now > fin) return "terminée";
+    if (now < debut) return "planifiee";
+    if (now > fin) return "terminee";
     return "en_cours";
   };
 
@@ -137,6 +138,15 @@ export function SessionsView({ sessions, searchQuery, onEdit, onDelete }: Sessio
                     </TableCell>
                     <TableCell className="pr-7 py-5">
                       <div className="flex justify-end gap-1.5">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 w-8 p-0 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-sky-500"
+                          onClick={() => onManageInscriptions(session)}
+                          title="Gérer les inscriptions"
+                        >
+                          <Users size={14} />
+                        </Button>
                         <Button
                           variant="ghost"
                           size="sm"

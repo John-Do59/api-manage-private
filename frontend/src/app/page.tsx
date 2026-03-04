@@ -19,6 +19,7 @@ import { SettingsView } from "@/components/views/SettingsView";
 import { FormationModal } from "@/components/modals/FormationModal";
 import { SessionModal } from "@/components/modals/SessionModal";
 import { UserModal } from "@/components/modals/UserModal";
+import { InscriptionsModal } from "@/components/modals/InscriptionsModal";
 
 import { ViewType } from "@/lib/types";
 import {
@@ -60,6 +61,7 @@ export default function DashboardPage() {
   const [modalType, setModalType] = useState<"formation" | "session" | "user" | null>(null);
   const [modalMode, setModalMode] = useState<"create" | "edit">("create");
   const [activeItem, setActiveItem] = useState<any>(null);
+  const [inscriptionsModalSession, setInscriptionsModalSession] = useState<Session | null>(null);
 
   // --- Confirm Dialog State ---
   const [confirmConfig, setConfirmConfig] = useState<{
@@ -71,7 +73,7 @@ export default function DashboardPage() {
     open: false,
     title: "",
     description: "",
-    onConfirm: () => {},
+    onConfirm: () => { },
   });
 
   const loadData = async () => {
@@ -138,7 +140,7 @@ export default function DashboardPage() {
           if (type === "formation") await deleteFormation(item.id);
           else if (type === "session") await deleteSession(item.id);
           else if (type === "user") await deleteUser(item.id);
-          
+
           toast({ title: "Succès", description: "Élément supprimé avec succès.", variant: "success" });
           loadData();
         } catch (err: any) {
@@ -151,7 +153,7 @@ export default function DashboardPage() {
   const handleOpenModal = (type: "formation" | "session" | "user", mode: "create" | "edit", item: any = null) => {
     setModalType(type);
     setModalMode(mode);
-    
+
     if (mode === "edit") {
       setActiveItem({ ...item });
     } else {
@@ -184,7 +186,7 @@ export default function DashboardPage() {
         if (modalMode === "create") await createUser(activeItem);
         else await updateUser(activeItem.id, activeItem);
       }
-      
+
       toast({
         title: "Opération réussie",
         description: modalMode === "create" ? "Création effectuée." : "Mise à jour effectuée.",
@@ -225,6 +227,7 @@ export default function DashboardPage() {
             searchQuery={searchQuery}
             onEdit={(s) => handleOpenModal("session", "edit", s)}
             onDelete={(s) => handleDelete("session", s)}
+            onManageInscriptions={(s) => setInscriptionsModalSession(s)}
           />
         );
       case "utilisateurs":
@@ -317,6 +320,15 @@ export default function DashboardPage() {
           onChange={setActiveItem}
           onClose={() => setModalType(null)}
           onSubmit={handleFormSubmit}
+        />
+      )}
+
+      {inscriptionsModalSession && (
+        <InscriptionsModal
+          session={inscriptionsModalSession}
+          allStudents={data.users.filter(u => u.role === "Etudiant")}
+          onClose={() => setInscriptionsModalSession(null)}
+          onUpdate={loadData}
         />
       )}
 

@@ -133,8 +133,8 @@ export const deleteSession = (id: number): Promise<void> =>
   fetch(`${API_BASE_URL}/sessions/${id}`, { method: "DELETE" }).then(res => handleResponse<void>(res));
 
 // Inscriptions
-export const fetchInscriptionsBySession = (sessionId: number): Promise<any> =>
-  fetch(`${API_BASE_URL}/inscriptions/session/${sessionId}`).then(res => handleResponse<any>(res));
+export const fetchInscriptionsBySession = (sessionId: number, page = 1, size = 100): Promise<PaginatedResponse<any>> =>
+  fetch(`${API_BASE_URL}/inscriptions/session/${sessionId}?page=${page}&size=${size}`).then(res => handleResponse<PaginatedResponse<any>>(res));
 
 export const createInscription = (data: { user_id: number; session_id: number }): Promise<any> =>
   fetch(`${API_BASE_URL}/inscriptions/`, {
@@ -142,3 +142,6 @@ export const createInscription = (data: { user_id: number; session_id: number })
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   }).then(res => handleResponse<any>(res));
+
+export const deleteInscription = (id: number): Promise<void> =>
+  fetch(`${API_BASE_URL}/inscriptions/${id}`, { method: "DELETE" }).then(res => handleResponse<void>(res));
