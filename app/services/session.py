@@ -170,7 +170,7 @@ class SessionService:
     def count_inscrits(db: Session, session_id: int) -> int:
         from app.services.inscription import InscriptionService
 
-        return InscriptionService.count_by_session(db, session_id)
+        return InscriptionService.count_confirmes_by_session(db, session_id)
 
     @staticmethod
     def _validate_session(

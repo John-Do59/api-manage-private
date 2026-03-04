@@ -57,7 +57,7 @@ def test_create_inscription(client, db):
     data = response.json()
     assert data["user_id"] == apprenant.id
     assert data["session_id"] == session.id
-    assert data["statut"] == "en_attente"
+    assert data["statut"] == "confirmé"
 
 
 def test_create_inscription_already_registered(client, db):
@@ -152,7 +152,7 @@ def test_create_inscription_session_full(client, db):
         db.commit()
         client.post("/inscriptions/", json={"session_id": session.id, "user_id": u.id})
 
-    # 14ème inscription (doit échouer)
+    # 14ème inscription (doit être en attente au lieu d'échouer)
     u_extra = User(
         email="extra@test.com",
         surname="Extra",
@@ -165,8 +165,8 @@ def test_create_inscription_session_full(client, db):
     resp = client.post(
         "/inscriptions/", json={"session_id": session.id, "user_id": u_extra.id}
     )
-    assert resp.status_code == 400
-    assert "complète" in resp.json()["detail"].lower()
+    assert resp.status_code == 201
+    assert resp.json()["statut"] == "en_attente"
 
 
 def test_delete_inscription(client, db):
@@ -338,19 +338,19 @@ def test_update_inscription_statut(client, db):
     db.add(session)
     db.commit()
 
-    # Inscrire
+    # Inscrire (doit être confirmé car 1er de la session)
     resp = client.post(
         "/inscriptions/", json={"user_id": apprenant.id, "session_id": session.id}
     )
     inscription_id = resp.json()["id"]
-    assert resp.json()["statut"] == "en_attente"
+    assert resp.json()["statut"] == "confirmé"
 
     # Mettre à jour le statut
     patch_resp = client.patch(
-        f"/inscriptions/{inscription_id}", json={"statut": "confirmé"}
+        f"/inscriptions/{inscription_id}", json={"statut": "en_attente"}
     )
     assert patch_resp.status_code == 200
-    assert patch_resp.json()["statut"] == "confirmé"
+    assert patch_resp.json()["statut"] == "en_attente"
 
 
 def test_get_inscriptions_pagination(client, db):

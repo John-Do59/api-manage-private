@@ -37,15 +37,15 @@ class InscriptionService:
         if existing:
             raise BadRequestException("L'apprenant est déjà inscrit à cette session.")
 
-        # 5. Vérifier la capacité de la session
-        from app.services.session import SessionService
+        # 5. Vérifier la capacité pour définir le statut
+        nb_actifs = InscriptionService.count_confirmes_by_session(db, data.session_id)
 
-        nb_inscrits = SessionService.count_inscrits(db, data.session_id)
-        if nb_inscrits >= session.capacite_max:
-            raise BadRequestException("La session est complète.")
+        statut = StatutInscription.CONFIRME.value
+        if nb_actifs >= session.capacite_max:
+            statut = StatutInscription.EN_ATTENTE.value
 
         # 6. Créer l'inscription
-        inscription = Inscription(**data.model_dump())
+        inscription = Inscription(**data.model_dump(exclude={"statut"}), statut=statut)
         db.add(inscription)
         db.commit()
         db.refresh(inscription)
@@ -74,6 +74,18 @@ class InscriptionService:
             db.scalar(
                 select(func.count(Inscription.id)).where(
                     Inscription.session_id == session_id
+                )
+            )
+            or 0
+        )
+
+    @staticmethod
+    def count_confirmes_by_session(db: Session, session_id: int) -> int:
+        return (
+            db.scalar(
+                select(func.count(Inscription.id)).where(
+                    Inscription.session_id == session_id,
+                    Inscription.statut == StatutInscription.CONFIRME.value,
                 )
             )
             or 0
@@ -113,8 +125,26 @@ class InscriptionService:
         if not inscription:
             raise NotFoundException("Inscription", inscription_id)
 
+        session_id = inscription.session_id
+        old_statut = inscription.statut
+
         db.delete(inscription)
         db.commit()
+
+        # Si on a libéré une place confirmée, on inscrit le premier en attente
+        if old_statut == StatutInscription.CONFIRME.value:
+            next_in_line = db.scalar(
+                select(Inscription)
+                .where(
+                    Inscription.session_id == session_id,
+                    Inscription.statut == StatutInscription.EN_ATTENTE.value,
+                )
+                .order_by(Inscription.date_inscription.asc())
+            )
+
+            if next_in_line:
+                next_in_line.statut = StatutInscription.CONFIRME.value
+                db.commit()
 
     @staticmethod
     def update(
