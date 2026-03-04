@@ -4,6 +4,9 @@
 
 ## Description
 
+> [!NOTE]
+> **Projet Pédagogique** : Ce projet a été réalisé dans le cadre d'un apprentissage technique pour démontrer l'implémentation d'une API de gestion avec des fonctionnalités avancées (file d'attente, tests E2E, etc.). Il n'est pas destiné à une utilisation commerciale directe.
+
 Solution complète de gestion pour un centre de formation Simplon, intégrant un backend FastAPI robuste et un frontend Next.js moderne. Cette application automatise le suivi des formations, la planification des sessions, et la gestion intelligente des inscriptions avec file d'attente automatique.
 
 ## Fonctionnalités Clés
@@ -101,3 +104,7 @@ Une fois le backend lancé, accédez à la documentation interactive :
 
 - Swagger UI : `http://127.0.0.1:8000/docs`
 - Redoc : `http://127.0.0.1:8000/redoc`
+
+## Licence
+
+Ce projet est sous licence **MIT**. Voir le fichier [LICENSE](LICENSE) pour plus de détails.
